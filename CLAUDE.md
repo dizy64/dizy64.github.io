@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Jekyll 기반 개인 블로그. GitHub Pages를 통해 배포 (github-pages gem 232, Jekyll 3.10.0).
 
 - **사이트**: https://blog.dizy.dev
-- **Ruby 버전**: 3.3.4 (`.ruby-version` 참조)
+- **Ruby 버전**: 3.3.4 (`.ruby-version` 참조). 단, CI 워크플로(`.github/workflows/jekyll.yml`)는 Ruby 3.2로 빌드한다.
 
 ## 개발 명령어
 
@@ -24,6 +24,24 @@ bundle exec jekyll serve --livereload
 # Docker 환경
 docker-compose up
 ```
+
+### Ruby 실행 환경 (mise)
+- 로컬 Ruby는 mise로 관리하며, 버전은 전역 gitignore 대상인 `.tool-versions`(ruby 3.3.4)로 선택된다. 이 mise 설정은 `.ruby-version`을 읽지 않는다(`idiomatic_version_file_enable_tools` 미설정).
+- 에이전트 등 비대화형 셸에서는 디렉터리별 mise 버전 전환이 적용되지 않아 전역 기본 Ruby(3.3.0)가 잡히고 `bundle exec`가 실패한다. `mise exec -- bundle exec jekyll build`처럼 `mise exec --`를 붙여 실행한다.
+- `.tool-versions`는 git에 없으므로 새 worktree에는 본 체크아웃에서 복사하거나 `mise exec ruby@3.3.4 -- ...`로 버전을 직접 지정한다.
+
+## 배포
+
+`master`에 push하면 아래 두 워크플로가 동시에 실행되고 둘 다 GitHub Pages에 배포한다.
+
+| 워크플로 | 정의 | 빌드 환경 |
+|---------|------|----------|
+| `Build and Deploy Jekyll with Custom Plugins` | `.github/workflows/jekyll.yml` | Ruby 3.2, `JEKYLL_ENV=production` |
+| `pages-build-deployment` | GitHub 기본 빌드 (Pages 설정 `build_type: legacy`, `master` 루트) | `actions/jekyll-build-pages` 이미지, `JEKYLL_ENV=production` |
+
+- 두 경로 모두 production으로 빌드하므로 운영에서만 필요한 코드는 `{% if jekyll.environment == "production" %}`로 감싼다. 로컬 `jekyll serve`는 development 환경이라 포함되지 않는다.
+- 운영 빌드 결과를 로컬에서 확인할 때는 `JEKYLL_ENV=production mise exec -- bundle exec jekyll build`로 빌드한 뒤 `_site/`를 검사한다. 이 결과를 브라우저로 열면 실제 GA4 속성에 방문이 기록되므로 HTML 검사로 대신한다.
+- 배포 결과는 `gh run list --limit 4`로 두 워크플로의 성공 여부를 확인한다. GitHub Pages 응답은 `cache-control: max-age=600`이라 브라우저는 최대 10분간 이전 HTML을 보여줄 수 있으므로, 실제 사이트는 `curl`이나 캐시를 비운 브라우저로 확인한다.
 
 ## 블로그 포스트 작성
 
@@ -74,6 +92,11 @@ default.html (헤더/푸터)
 - 코드 하이라이터: rouge
 - 페이지네이션: 10개/페이지
 - 플러그인: jekyll-paginate, jekyll-coffeescript, jekyll-redirect-from
+
+### 분석·광고 스크립트 (`_includes/head.html`)
+- **GA4** (`G-6QE1Y21WST`): gtag.js를 직접 로드하며 production 빌드에서만 삽입한다. 로컬 개발 서버 방문이 통계에 섞이지 않게 하기 위해서다.
+- **Universal Analytics** (`UA-77874393-1`): 2023년 7월 데이터 처리가 종료되어 제거했다. 다시 넣지 않는다.
+- **AdSense** (`ca-pub-4702971710067050`): 모든 환경에서 삽입한다.
 
 ## 카테고리 색상 배지
 
