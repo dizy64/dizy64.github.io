@@ -42,6 +42,8 @@ docker-compose up
 - 두 경로 모두 production으로 빌드하므로 운영에서만 필요한 코드는 `{% if jekyll.environment == "production" %}`로 감싼다. 로컬 `jekyll serve`는 development 환경이라 포함되지 않는다.
 - 운영 빌드 결과를 로컬에서 확인할 때는 `JEKYLL_ENV=production mise exec -- bundle exec jekyll build`로 빌드한 뒤 `_site/`를 검사한다. 이 결과를 브라우저로 열면 실제 GA4 속성에 방문이 기록되므로 HTML 검사로 대신한다.
 - 배포 결과는 `gh run list --limit 4`로 두 워크플로의 성공 여부를 확인한다. GitHub Pages 응답은 `cache-control: max-age=600`이라 브라우저는 최대 10분간 이전 HTML을 보여줄 수 있으므로, 실제 사이트는 `curl`이나 캐시를 비운 브라우저로 확인한다.
+- `pages-build-deployment`는 GitHub Pages 기본 플러그인(`jekyll-optional-front-matter` 등)을 켜므로 front matter가 없는 `.md`도 Liquid로 렌더링한다. 로컬 빌드와 `jekyll.yml`에는 이 플러그인이 없어 차이가 드러나지 않는다. 이 빌드를 로컬에서 재현하려면 `JEKYLL_ENV=production RUBYOPT=-rgithub-pages mise exec -- bundle exec jekyll build`를 실행한다(`github-pages`를 Site 생성 전에 로드해야 설정 훅이 적용된다).
+- 사이트에 공개하지 않을 저장소 파일(에이전트 지침, Docker 설정 등)은 `_config.yml`의 `exclude`에 추가한다. Jekyll 3.10은 `exclude`를 지정하면 기본 제외 목록을 대체하므로 기존 항목을 지우지 않는다.
 
 ## 블로그 포스트 작성
 

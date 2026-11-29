@@ -35,3 +35,22 @@ remote_theme: null
 
 bootstrap:
   assets: true
+
+# 사이트로 공개하지 않을 저장소 파일.
+# Jekyll 3.10은 exclude를 지정하면 기본 제외 목록을 대체하므로 기본값도 함께 적는다.
+exclude:
+  # Jekyll 기본 제외 대상
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+  # 에이전트 지침·개발 환경 파일. pages-build-deployment는 jekyll-optional-front-matter로
+  # front matter가 없는 .md도 Liquid로 처리하므로, 지침 속 Liquid 예시가 빌드를 깨뜨릴 수 있다.
+  - CLAUDE.md
+  - CLAUDE.local.md
+  - AGENTS.md
+  - Dockerfile
+  - docker-compose.yml
