@@ -52,5 +52,6 @@ exclude:
   - CLAUDE.md
   - CLAUDE.local.md
   - AGENTS.md
+  - GEMINI.md
   - Dockerfile
   - docker-compose.yml
